@@ -28,11 +28,16 @@ URLs and the sitemap from the current GitHub Pages address.
    and save the changes. Keep unpublished drafts outside the public repository.
 6. Check **Actions → Publish portfolio** on GitHub for deployment progress.
 
-Use **Profile and education** to update your introduction, contact details,
-education and headshot. Use **The American Mind project** to revise the project
-description, questions and references. When updating your CV, replace
+Use **Profile and education** to update your introduction, what you are looking
+for, contact details, education, recognition, skills and photograph. Use
+**Experience and projects** for jobs and project descriptions, and **The
+American Mind project** for that page. A **Writing** menu item appears once you
+publish an essay, research note, reading note or video.
+
+The downloadable CV does not update from these fields. Replace
 `assets/Tommaso_Guarnaccia_CV.pdf` in GitHub with your revised PDF at the same
-path. To keep a backup, use GitHub’s **Code → Download ZIP**.
+path. The sharing preview image is `assets/social-card.png`. To keep a backup,
+use GitHub’s **Code → Download ZIP**.
 
 ## Connect a domain
 

@@ -15,21 +15,15 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "dist"
 ASSETS = ROOT / "assets"
 NAME = "Tommaso Guarnaccia"
-NAV = {
-    "": "Home", "about": "About", "education": "Education", "research": "Research",
-    "essays": "Essays", "projects": "Projects", "reading": "Reading", "cv": "CV",
-    "contact": "Contact",
-}
 AMERICAN = "projects/american-mind"
-SYNVERA = "projects/synvera-flow"
-THESIS = "research/psychiatric-medication-access"
 COLLECTIONS = {
-    "essay": ("essays", "Essays"),
-    "research": ("research", "Research"),
-    "project": ("projects", "Projects"),
-    "reading": ("reading", "Reading"),
-    "video": ("essays", "Videos"),
+    "essay": ("essays", "Essay"),
+    "research": ("research", "Research note"),
+    "project": ("projects", "Project"),
+    "reading": ("reading", "Reading note"),
+    "video": ("essays", "Video"),
 }
+WRITING = ("essay", "research", "reading", "video")
 
 
 def load(path):
@@ -39,7 +33,6 @@ def load(path):
 PROFILE = load("profile.json")
 AM = load("american-mind.json")
 WORK = load("work.json")
-TH, SY = WORK["thesis"], WORK["synvera"]
 
 
 def paragraphs(value):
@@ -74,23 +67,32 @@ def load_entries():
 ENTRIES = load_entries()
 
 
-def link(href, label, style="text-link", arrow="→"):
-    return f'<a class="{style}" href="{href}">{escape(label)} <span aria-hidden="true">{arrow}</span></a>'
+def link(href, label, style="text-link"):
+    return f'<a class="{style}" href="{href}">{escape(label)}</a>'
 
 
 def url(prefix, route):
     return f"{prefix}{route}/" if route else (prefix or "./")
 
 
+def route_path(value):
+    section_name, _, name = value.partition("/")
+    if section_name not in ("projects", "research"):
+        raise ValueError(f"Project page paths start with projects/ or research/, received {value!r}")
+    return f"{section_name}/{slug(name)}"
+
+
 def head(title, summary, label=None):
-    kicker = f'<p class="kicker">{escape(label)}</p>' if label else ""
+    context = f'<p class="context">{escape(label)}</p>' if label else ""
     lead = f'<p class="lead">{escape(summary)}</p>' if summary else ""
-    return f'<header class="page-head">{kicker}<h1>{escape(title)}</h1>{lead}</header>'
+    return f'<header class="page-head"><h1>{escape(title)}</h1>{lead}{context}</header>'
 
 
-def section(title, body, anchor=None):
-    attr = f' id="{anchor}"' if anchor else ""
-    return f'<section class="section"{attr}><h2>{escape(title)}</h2>{body}</section>'
+def section(title, body, anchor=None, more=""):
+    anchor = anchor or re.sub(r"[^a-z]+", "-", title.lower()).strip("-")
+    return (f'<section class="section" id="{anchor}" aria-labelledby="{anchor}-title">'
+            f'<div class="section-head"><h2 id="{anchor}-title">{escape(title)}</h2>{more}</div>'
+            f'<div class="section-body">{body}</div></section>')
 
 
 def rich(text, prefix):
@@ -103,13 +105,60 @@ def rich(text, prefix):
     return completed.stdout
 
 
-def education():
-    return "".join(
-        f'<article class="ed-item"><p class="meta">{escape(item["date"])}</p>'
-        f'<h3>{escape(item["institution"])}</h3><p>{escape(item["degree"])}</p>'
-        f'<p>{escape(" · ".join(filter(None, [item.get("school"), item.get("details")])) )}</p></article>'
-        for item in PROFILE["education"]
-    )
+def entry_block(title, date_text, subtitle="", body="", href=""):
+    heading = f'<a href="{href}">{escape(title)}</a>' if href else escape(title)
+    sub = f'<p class="org">{escape(subtitle)}</p>' if subtitle else ""
+    when = f'<p class="when">{escape(date_text)}</p>' if date_text else ""
+    return f'<article class="entry"><div class="entry-head"><h3>{heading}</h3>{when}</div>{sub}{body}</article>'
+
+
+def text(value):
+    return f"<p>{escape(value)}</p>" if value else ""
+
+
+def experience():
+    result = []
+    for job in WORK["experience"]:
+        points = "".join(f"<li>{escape(line.strip())}</li>"
+                         for line in job.get("points", "").split("\n") if line.strip())
+        place = ", ".join(filter(None, [job.get("organization"), job.get("location")]))
+        result.append(entry_block(job["role"], job["date"], place, f"<ul>{points}</ul>" if points else ""))
+    return "".join(result)
+
+
+def projects(featured_only=False):
+    result = []
+    for work in WORK["projects"]:
+        if featured_only and not work.get("featured"):
+            continue
+        href = f'__ROOT__{route_path(work["path"])}/' if work.get("path") else ""
+        result.append(entry_block(work["title"], work["date"], work["context"], text(work["summary"]), href))
+    return "".join(result)
+
+
+def education(full=True):
+    result = []
+    for item in PROFILE["education"][:None if full else 2]:
+        school = ", ".join(filter(None, [item.get("school"), item.get("location")]))
+        body = f'<p>{escape(item["degree"])}</p>'
+        if full and item.get("details"):
+            body += f'<p class="detail">{escape(item["details"])}</p>'
+        result.append(entry_block(item["institution"], item["date"], school, body))
+    return "".join(result)
+
+
+def awards():
+    return "".join(entry_block(a["title"], "", "", text(a.get("detail", ""))) for a in PROFILE.get("awards", []))
+
+
+def definitions(pairs, style="facts"):
+    rows = "".join(f"<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>" for k, v in pairs if v)
+    return f'<dl class="{style}">{rows}</dl>'
+
+
+def skills():
+    return definitions([("Methods", PROFILE.get("methods")), ("Tools", PROFILE.get("skills")),
+                        ("Languages", PROFILE.get("languages"))], "skills")
 
 
 def cover(path, alt, portrait=False):
@@ -124,80 +173,89 @@ def project_art():
     return cover("capitol.webp", "Illustration of the United States Capitol dome")
 
 
-def profile_portrait():
+def portrait_figure():
     portrait = (PROFILE.get("portrait") or "").removeprefix("/assets/").lstrip("/")
     if portrait and ".." not in Path(portrait).parts:
-        photo = cover(portrait, NAME, portrait=True)
+        photo = cover(portrait, f"Portrait of {NAME}", portrait=True)
         if photo:
-            return f'<figure class="hero-photo">{photo}<figcaption>{NAME}</figcaption></figure>'
-    return '<div class="hero-photo" aria-hidden="true"><div class="fallback"><span>TG</span></div></div>'
+            return f'<figure class="portrait">{photo}</figure>'
+    return ""
+
+
+def email_href():
+    return f'mailto:{quote(PROFILE["email"], safe="@")}'
+
+
+def facts():
+    return definitions([
+        ("Now", "MS in Entrepreneurship & Innovation, Arizona State University"),
+        ("Before", "BSc in Economics and Management, Bocconi University"),
+        ("Based in", PROFILE["location"]),
+        ("Languages", "Italian, English, French, Spanish"),
+    ])
+
+
+def contact_block():
+    others = "".join(f'<li><a href="{external(i["url"])}">{escape(i["label"])}</a></li>'
+                     for i in PROFILE.get("links", []))
+    email = PROFILE.get("email", "")
+    address = f'<p class="email"><a href="{email_href()}">{escape(email)}</a></p>' if email else ""
+    return (f'<p>For roles, research, and collaboration, write to me.</p>{address}'
+            + (f'<ul class="links">{others}</ul>' if others else ""))
 
 
 def home():
-    given, family = PROFILE["name"].split(" ", 1)
-    photo = profile_portrait()
-    art = project_art() or '<div class="fallback" aria-hidden="true">The American Mind</div>'
-    return f"""
-<section class="hero">
-  <div>
-    <h1><span>{escape(given)}</span><span>{escape(family)}</span></h1>
+    photo = portrait_figure()
+    availability = f'<p class="availability">{escape(PROFILE["availability"])}</p>' if PROFILE.get("availability") else ""
+    contact = link(email_href(), "Email me", "button") if PROFILE.get("email") else ""
+    hero = f"""
+<section class="hero{' has-portrait' if photo else ''}">
+  <div class="hero-copy">
+    <h1>{escape(PROFILE["name"])}</h1>
     <p class="lead">{escape(PROFILE["intro"])}</p>
-    <div class="actions">
-      {link("__ROOT__about/", "About me", "button")}
-      {link("__ROOT__cv/", "View CV")}
-    </div>
+    {availability}
+    <div class="actions">{contact}{link("__ROOT__cv/", "Read my CV", "button quiet")}</div>
   </div>
-  {photo}
-</section>
-<section class="section" aria-labelledby="featured">
-  <div class="section-title"><h2 id="featured">Featured work</h2></div>
-  <article class="feature">
-    <div class="feature-copy">
-      <p class="kicker">Independent research · In development</p>
-      <h3>{escape(AM["title"])}</h3>
-      <p>{escape(AM["summary"])}</p>
-      {link(f"__ROOT__{AMERICAN}/", "Explore the project")}
-    </div>
-    <div class="feature-photo">{art}</div>
-  </article>
-  <div class="work-grid featured-secondary">
-    {work_card(TH, THESIS, "Bocconi thesis · 2026", "Read the overview")}
-    {work_card(SY, SYNVERA, "ASU team project · 2026", "View the project")}
-  </div>
-</section>
-<section class="section" aria-labelledby="education">
-  <div class="section-title">
-    <h2 id="education">Education</h2>{link("__ROOT__education/", "Academic background")}
-  </div>
-  <div class="ed-grid">{education()}</div>
+  {photo or facts()}
 </section>"""
-
-
-def work_card(work, route, meta, action):
-    return (f'<article class="work-card"><p class="kicker">{escape(meta)}</p>'
-            f'<h3>{escape(work["title"])}</h3><p>{escape(work["summary"])}</p>'
-            f'{link(f"__ROOT__{route}/", action)}</article>')
+    if photo:
+        hero += facts().replace('class="facts"', 'class="facts strip"')
+    art = project_art()
+    feature = f"""<article class="feature">
+  {f'<div class="feature-art">{art}</div>' if art else ''}
+  <div class="entry-head"><h3><a href="__ROOT__{AMERICAN}/">{escape(AM["title"])}</a></h3><p class="when">In development</p></div>
+  <p>{escape(AM["summary"])}</p>
+</article>"""
+    return (hero
+            + section("Experience", experience())
+            + section("Selected projects", projects(featured_only=True),
+                      more=link("__ROOT__projects/", "All projects"))
+            + section("Independent research", feature)
+            + section("Education", education(full=False), more=link("__ROOT__cv/", "Full CV"))
+            + section("Recognition", awards())
+            + section("Contact", contact_block()))
 
 
 def item(title, summary, href, meta=""):
-    label = f'<p class="kicker">{escape(meta)}</p>' if meta else ""
-    return (f'<li>{label}<h3><a href="{href}">{escape(title)}</a></h3>'
-            f'<p>{escape(summary)}</p></li>')
+    label = f'<p class="context">{escape(meta)}</p>' if meta else ""
+    return f'<li><h3><a href="{href}">{escape(title)}</a></h3><p>{escape(summary)}</p>{label}</li>'
 
 
 def books():
     return "<ul class='listing'>" + "".join(
-        item(book["title"], f'{book["author"]} · {book["year"]}', external(book["url"]))
+        item(book["title"], f'{book["author"]}, {book["year"]}', external(book["url"]))
         for book in AM["reading"]
     ) + "</ul>"
 
 
-def listing(entries, empty):
-    if not entries:
-        return f'<p class="lead">{escape(empty)}</p>'
+def long_date(value):
+    return date.fromisoformat(value).strftime("%B %d, %Y").replace(" 0", " ")
+
+
+def listing(entries):
     return '<ul class="listing">' + "".join(
         item(entry["title"], entry["summary"], f'__ROOT__{entry["url"]}/',
-             date.fromisoformat(entry["date"]).strftime("%B %d, %Y").replace(" 0", " "))
+             f'{COLLECTIONS[entry["type"]][1]}, {long_date(entry["date"])}')
         for entry in entries
     ) + "</ul>"
 
@@ -209,28 +267,61 @@ def by_type(*types, project=None):
 
 def american_page():
     art = project_art()
-    overview = (f'<figure class="project-image">{art}<figcaption>U.S. Capitol · Editorial illustration</figcaption></figure>'
-                if art else "")
+    figure = (f'<figure class="project-image">{art}<figcaption>The United States Capitol. AI-generated illustration.</figcaption></figure>'
+              if art else "")
     questions = "<ol>" + "".join(f"<li>{escape(q)}</li>" for q in AM["questions"]) + "</ol>"
-    return (head(AM["title"], AM["summary"], "Independent research · In development")
-            + '<nav class="jump" aria-label="Project sections">'
-              '<a href="#questions">Research questions</a><a href="#references">References</a>'
-              '<a href="#writing">Writing &amp; research</a><a href="#videos">Videos</a></nav>'
-            + section("Overview", overview + f'<div class="prose">{paragraphs(AM["overview"])}</div>')
+    series = by_type(*WRITING, project=True)
+    return (head(AM["title"], AM["summary"], "Independent research, in development")
+            + figure
+            + section("Overview", f'<div class="prose">{paragraphs(AM["overview"])}</div>')
             + section("Research questions", f'<div class="prose">{questions}</div>', "questions")
             + section("References", books(), "references")
-            + section("Writing & research", listing(by_type("essay", "research", "reading", project=True),
-                                                       "No essays or research notes have been published in this series yet."), "writing")
-            + section("Videos", listing(by_type("video", project=True), "No videos have been published in this series yet."), "videos"))
+            + (section("From this project", listing(series), "writing") if series else ""))
 
 
 def article(entry):
     body = rich(entry.get("body") or "", "../" * len(entry["url"].split("/")))
     if entry["type"] == "video":
         body = link(external(entry["link"]), "Watch video") + body
-    category = COLLECTIONS[entry["type"]][1]
-    label = f'{category} · {date.fromisoformat(entry["date"]).strftime("%B %Y")}'
+    label = f'{COLLECTIONS[entry["type"]][1]}, {long_date(entry["date"])}'
     return head(entry["title"], entry["summary"], label) + f'<article class="prose">{body}</article>'
+
+
+def nav_items():
+    items = [("about", "About"), ("projects", "Projects")]
+    if by_type(*WRITING):
+        items.append(("essays", "Writing"))
+    return items + [("cv", "CV"), ("contact", "Contact")]
+
+
+def person_data(base):
+    data = {
+        "@context": "https://schema.org", "@type": "Person", "name": NAME, "url": f"{base}/",
+        "affiliation": {"@type": "CollegeOrUniversity", "name": "Arizona State University"},
+        "alumniOf": {"@type": "CollegeOrUniversity", "name": "Bocconi University"},
+        "knowsLanguage": ["it", "en", "fr", "es"],
+    }
+    portrait = (PROFILE.get("portrait") or "").removeprefix("/")
+    if portrait:
+        data["image"] = f"{base}/{quote(portrait, safe='/')}"
+    if PROFILE.get("links"):
+        data["sameAs"] = [i["url"] for i in PROFILE["links"]]
+    return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+
+
+def redirect(route, target, base):
+    """Keep addresses from the earlier site working."""
+    relative = "../" * len(route.split("/")) + target
+    path, _, anchor = target.partition("#")
+    canonical = f"{base}/{path}" if base else relative
+    folder = OUT / route
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "index.html").write_text(
+        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{NAME}</title>'
+        f'<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={escape(relative)}">'
+        f'<link rel="canonical" href="{escape(canonical)}"></head>'
+        f'<body><p><a href="{escape(relative)}">This page has moved.</a></p></body></html>\n',
+        encoding="utf-8")
 
 
 def export_page(route, active, title, description, body, base, *, preview=False):
@@ -243,14 +334,18 @@ def export_page(route, active, title, description, body, base, *, preview=False)
     navigation = "".join(
         f'<a href="{url(prefix, path)}"'
         + (' aria-current="page"' if active == path else "")
-        + f'>{label}</a>' for path, label in NAV.items()
+        + f'>{label}</a>' for path, label in nav_items()
     )
     indexing = ('<meta name="robots" content="noindex, nofollow">'
                 if preview or route == "404" else
                 f'<link rel="canonical" href="{escape(page_url)}"><meta property="og:url" content="{escape(page_url)}">')
-    social_image = ""
-    if not preview and route == AMERICAN and (ASSETS / "capitol.webp").is_file():
-        social_image = f'<meta property="og:image" content="{escape(base)}/assets/capitol.webp">'
+    social_image = structured = ""
+    if not preview and route != "404":
+        if (ASSETS / "social-card.png").is_file():
+            social_image = (f'<meta property="og:image" content="{escape(base)}/assets/social-card.png">'
+                            '<meta name="twitter:card" content="summary_large_image">')
+        if not route:
+            structured = f'<script type="application/ld+json">{person_data(base)}</script>'
     body = body.replace("__ROOT__", prefix)
     markup = f"""<!doctype html>
 <html lang="en">
@@ -263,29 +358,24 @@ def export_page(route, active, title, description, body, base, *, preview=False)
 <meta property="og:description" content="{escape(description)}">
 <meta property="og:type" content="{'article' if '/entries/' in route else 'website'}">
 <meta property="og:site_name" content="{NAME}">
-<meta name="theme-color" content="#f8f6ef">
+<meta name="theme-color" content="#fbfaf6">
 {indexing}
 {social_image}
+{structured}
 <link rel="icon" href="{prefix}assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="{prefix}assets/fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{prefix}assets/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="wrap">
-    <div class="masthead">
-      <a class="brand" href="{url(prefix, '')}"><span class="seal" aria-hidden="true">TG</span>{NAME}</a>
-      <span class="location">{escape(PROFILE["location"])}</span>
-    </div>
-    <nav class="nav" aria-label="Main navigation">{navigation}</nav>
-  </div>
+<header class="site-header wrap">
+  <a class="brand" href="{url(prefix, '')}">{NAME}</a>
+  <nav class="nav" aria-label="Main navigation">{navigation}</nav>
 </header>
-<main id="main" class="wrap{' page' if route else ''}" tabindex="-1">{body}</main>
-<footer class="site-footer">
-  <div class="wrap footer-inner">
-    <p>© {date.today().year} {NAME}</p>
-    {link(url(prefix, 'contact'), 'Get in touch')}
-  </div>
+<main id="main" class="wrap{' page' if route else ' home'}" tabindex="-1">{body}</main>
+<footer class="site-footer wrap">
+  <p>© {date.today().year} {NAME}</p>
+  <p><a href="{email_href()}">{escape(PROFILE.get("email", ""))}</a></p>
 </footer>
 </body>
 </html>
@@ -307,63 +397,55 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(ASSETS, OUT / "assets")
-    ess = listing(by_type("essay", "video"), "No essays have been published yet.")
-    to_am = link(f"__ROOT__{AMERICAN}/", "Explore The American Mind")
-    email = PROFILE.get("email", "")
-    email_link = (f'<p class="contact-email"><a href="mailto:{quote(email, safe="@")}">{escape(email)}</a></p>'
-                  if email else "")
-    links = PROFILE.get("links", [])
-    contact_links = ("<ul>" + "".join(f'<li><a href="{external(i["url"])}">{escape(i["label"])}</a></li>'
-                                       for i in links) + "</ul>") if links else ""
-    cv_link = '<a class="button" href="__ROOT__assets/Tommaso_Guarnaccia_CV.pdf" download>Download CV (PDF) <span aria-hidden="true">↓</span></a>'
+    cv_link = ('<a class="button" href="__ROOT__assets/Tommaso_Guarnaccia_CV.pdf" download>'
+               'Download CV (PDF)</a>')
+    writing = by_type(*WRITING)
+    photo = portrait_figure()
+    about_body = f'<div class="prose">{paragraphs(PROFILE["about"])}</div>'
     pages = {
-        "": ("", NAME, "Italian graduate student at Arizona State University. Portfolio of research, writing, and academic projects.", home()),
-        "about": ("about", "About", "Academic background, intellectual interests, and professional aims.",
-                  head("About", "I’m an Italian graduate student based in Tempe, Arizona.") +
-                  f'<div class="prose">{paragraphs(PROFILE["about"])}</div>'),
-        "education": ("education", "Education", "Graduate study at Arizona State University and undergraduate study at Bocconi University.",
-                      head("Education", "Arizona State University and Bocconi University") +
-                      f'<div class="ed-grid">{education()}</div>' +
-                      section("Selected coursework at Bocconi", f'<div class="prose">{paragraphs(PROFILE["coursework"])}</div>')),
-        "research": ("research", "Research", "Academic research, comparative policy analysis, and independent inquiries.",
-                     head("Research", "Academic research and independent projects on institutions and policy.") +
-                     '<ul class="listing">' + item(TH["title"], TH["summary"], f"__ROOT__{THESIS}/", "Undergraduate thesis · 2026") +
-                     item(AM["title"], AM["summary"], f"__ROOT__{AMERICAN}/", "Independent research · In development") +
-                     '</ul>' + (section("Research notes", listing(by_type("research"), "")) if by_type("research") else "")),
-        "essays": ("essays", "Essays", "Original writing on philosophy, psychology, politics, economics, and society.",
-                   head("Essays", "Original writing on philosophy, psychology, politics, economics, and society.") + ess +
-                   (f'<div class="actions">{to_am}</div>' if not by_type("essay", "video") else "")),
-        "projects": ("projects", "Projects", "Selected independent and graduate team projects.",
-                     head("Projects", "Independent and graduate team projects.") + '<ul class="listing">' +
-                     item(AM["title"], AM["summary"], f"__ROOT__{AMERICAN}/", "Independent research · In development") +
-                     item(SY["title"], SY["summary"], f"__ROOT__{SYNVERA}/", "Graduate team project · 2026") + '</ul>' +
-                     (section("Additional projects", listing(by_type("project"), "")) if by_type("project") else "")),
-        "reading": ("reading", "Reading", "Reading lists, book reviews, and intellectual influences.",
-                    head("Reading", "Reading lists, book reviews, and intellectual influences.") +
-                    section("The American Mind reading list", books() + f'<div class="actions">{to_am}</div>') +
-                    (section("Book reviews and reading notes", listing(by_type("reading"), "")) if by_type("reading") else "")),
-        "cv": ("cv", "Curriculum vitae", "Academic CV and downloadable PDF.",
-               head("Curriculum vitae", NAME) + f'<div class="cv-actions">{cv_link}</div>' +
-               section("Education", f'<div class="ed-grid">{education()}</div>') +
-               section("Research and projects", '<ul class="listing">' +
-                       item(TH["title"], TH["summary"], f"__ROOT__{THESIS}/") +
-                       item(SY["title"], SY["summary"], f"__ROOT__{SYNVERA}/") + '</ul>') +
-               section("Methods and languages", f'<div class="prose">{paragraphs(PROFILE["methods"])}{paragraphs(PROFILE["languages"])}</div>')),
-        "contact": ("contact", "Contact", "Professional contact information for Tommaso Guarnaccia.",
-                    head("Contact", "For academic and professional correspondence.") + email_link + contact_links),
+        "": ("", NAME, f"{NAME}: Italian graduate student at Arizona State University and Bocconi graduate. Experience, projects, research, and CV.", home()),
+        "about": ("about", "About", "Background, interests, and professional aims.",
+                  head("About", PROFILE["intro"])
+                  + f'<div class="about{" has-portrait" if photo else ""}">{about_body}{photo or facts()}</div>'),
+        "projects": ("projects", "Projects", "Research, graduate, and undergraduate projects.",
+                     head("Projects", "Research and applied work in public policy, health care, finance, and strategy.")
+                     + section("Independent research",
+                               entry_block(AM["title"], "In development", "", text(AM["summary"]), f"__ROOT__{AMERICAN}/"))
+                     + section("Academic projects", projects())
+                     + (section("Additional projects", listing(by_type("project"))) if by_type("project") else "")),
+        "cv": ("cv", "Curriculum vitae", "Education, experience, projects, skills, and a downloadable PDF.",
+               head("Curriculum vitae", PROFILE.get("availability", ""))
+               + f'<div class="actions cv-actions">{cv_link}</div>'
+               + section("Education", education())
+               + section("Experience", experience())
+               + section("Projects", projects())
+               + section("Recognition", awards())
+               + section("Skills and languages", skills())
+               + section("Interests", text(PROFILE.get("interests", "")))),
+        "contact": ("contact", "Contact", f"How to contact {NAME}.",
+                    head("Contact", "") + f'<div class="contact">{contact_block()}</div>'),
         AMERICAN: ("projects", AM["title"], AM["summary"], american_page()),
-        THESIS: ("research", TH["title"], TH["summary"],
-                 head(TH["title"], TH["summary"], "Undergraduate thesis · Bocconi University · 2026") +
-                 f'<div class="prose">{paragraphs(TH["body"])}</div>'),
-        SYNVERA: ("projects", SY["title"], SY["summary"],
-                  head(SY["title"], SY["summary"], "Graduate team project · Arizona State University · 2026") +
-                  f'<div class="prose">{paragraphs(SY["body"])}</div>'),
         "404": (None, "Page not found", "This page may have moved.",
                 head("Page not found", "This page may have moved.") + link("__ROOT__", "Return home")),
     }
+    for work in WORK["projects"]:
+        if work.get("path"):
+            pages[route_path(work["path"])] = (
+                "projects", work["title"], work["summary"],
+                head(work["title"], work["summary"], f'{work["context"]}, {work["date"]}')
+                + f'<div class="prose">{paragraphs(work["body"])}</div>'
+                + f'<p class="back">{link("__ROOT__projects/", "All projects")}</p>')
+    if writing:
+        pages["essays"] = ("essays", "Writing", "Essays, research notes, reading notes, and videos.",
+                           head("Writing", "Essays, research notes, reading notes, and videos.") + listing(writing))
+    moved = {"education": "cv/#education", "research": "projects/", "reading": f"{AMERICAN}/#references"}
+    if not writing:
+        moved["essays"] = f"{AMERICAN}/"
     for entry in ENTRIES:
         active = COLLECTIONS[entry["type"]][0]
         pages[entry["url"]] = (active, entry["title"], entry["summary"], article(entry))
+    for route, target in moved.items():
+        redirect(route, target, base)
     locations = []
     for route, page in pages.items():
         location = export_page(route, *page, base, preview=args.preview)
