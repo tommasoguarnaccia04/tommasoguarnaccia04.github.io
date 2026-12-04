@@ -1,28 +1,50 @@
 {
   "name": "Tommaso Guarnaccia",
   "location": "Tempe, Arizona",
-  "intro": "I’m an Italian graduate student studying entrepreneurship and innovation at Arizona State University. My work and reading span political philosophy, economics, psychology, and public policy.",
+  "intro": "I’m an Italian graduate student in Arizona, interested in how institutions shape the choices people can make, from how a health system pays for medicine to how a university handles disagreement.",
+  "availability": "Graduating in May 2027 and looking for full-time roles in policy research, strategy, and healthcare innovation.",
   "email": "tommasoguarnaccia04@gmail.com",
-  "portrait": "",
+  "portrait": "/assets/uploads/portrait.jpg",
   "links": [],
-  "about": "I studied economics and management at Bocconi University in Milan before moving to Arizona for graduate school. My undergraduate thesis looked at how financing and regulation shape access to psychiatric medicines. At Arizona State, I’ve worked with a graduate team on a proposal to improve specialty referral scheduling.\n\nI’m interested in how institutions shape the choices people can make, from the way a health system pays for medicine to the way a university handles disagreement. Philosophy, psychology, economics, neuroscience, and history give me different ways into those questions.\n\nI’m exploring work in research, public service, and entrepreneurship. My current independent project takes my experience of studying in Italy and the United States as a starting point for examining American intellectual life.",
+  "about": "I went to high school in Pachino, Sicily, spent a year as an exchange student in West Virginia on a merit scholarship, and studied economics and management at Bocconi University in Milan. In 2026 I moved to Arizona for graduate school.\n\nPhilosophy, psychology, economics, neuroscience, and history give me different ways into the questions I care about. My Bocconi thesis looked at how financing and regulation shape access to psychiatric medicines.\n\nI also like work that has to function in practice. I help run my family’s hospitality business in Sicily, and at Arizona State I’ve worked on startup finance and on a team proposal to improve specialty referral scheduling.\n\nOutside work I produce music, sing, and have played guitar for more than thirteen years.",
   "education": [
     {
       "institution": "Arizona State University",
       "school": "W. P. Carey School of Business",
       "degree": "MS in Entrepreneurship & Innovation",
-      "date": "Expected May 2027",
-      "details": "Tempe, Arizona"
+      "date": "2026 to May 2027 (expected)",
+      "location": "Tempe, Arizona",
+      "details": "Coursework includes entrepreneurial finance, funding and valuation; business models; business law; and venture capital (spring 2027)."
     },
     {
       "institution": "Bocconi University",
       "school": "",
       "degree": "BSc in Economics and Management for Arts, Culture and Communication",
-      "date": "July 2026",
-      "details": "Milan, Italy · Degree taught in English"
+      "date": "2023 to 2026",
+      "location": "Milan, Italy",
+      "details": "Taught in English. Coursework includes corporate finance, financial markets, accounting, statistics, public finance, economics, and competitive strategy."
+    },
+    {
+      "institution": "Hurricane High School",
+      "school": "",
+      "degree": "Academic exchange year, GPA 3.875/4.0",
+      "date": "2021 to 2022",
+      "location": "Hurricane, West Virginia",
+      "details": ""
     }
   ],
-  "coursework": "Philosophy of Art, Logic and Methodology of Social Sciences, Public Finance, Statistics, Microeconomics, Macroeconomics, and Cultural Anthropology.",
-  "methods": "Structured literature review, comparative policy analysis, and R through RStudio in statistics coursework.",
-  "languages": "Italian, English, French, and Spanish."
+  "awards": [
+    {
+      "title": "ITACA INPS merit scholarship, highest tier",
+      "detail": "The only student selected from my cohort, for an academic year in the United States."
+    },
+    {
+      "title": "DECA Entrepreneurship Series, second place",
+      "detail": "West Virginia state conference."
+    }
+  ],
+  "skills": "Excel, R (RStudio), Python, LaTeX, and PowerPoint.",
+  "methods": "Structured literature review, comparative policy analysis, stakeholder interviews, survey design, and financial modeling.",
+  "languages": "Italian (native), English (fluent, IELTS 8.0), French (B1), and Spanish (intermediate).",
+  "interests": "Music production, singing, guitar (more than thirteen years), neuroscience, and behavioral economics."
 }

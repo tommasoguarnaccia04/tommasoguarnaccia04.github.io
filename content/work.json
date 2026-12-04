@@ -1,12 +1,58 @@
 {
-  "thesis": {
-    "title": "Psychiatric medication access and healthcare financing",
-    "summary": "A Bocconi thesis on how reimbursement, pricing, and regulation shape access to psychiatric medicines.",
-    "body": "The thesis asks how health financing and pharmaceutical policy affect the availability of psychiatric medicines. It uses a structured literature review and compares Italy, the United States, and selected European countries.\n\nA case study of ADHD medications grounds the comparison. The thesis also applies utilitarian and Rawlsian frameworks to examine whose access improves under different policy choices and whose barriers remain."
-  },
-  "synvera": {
-    "title": "Synvera Flow",
-    "summary": "An ASU graduate team proposal for identifying mismatches between approved referrals and booked orthopedic appointments.",
-    "body": "The team examined how a patient can be booked with the wrong specialist after referral information changes. The proposal would compare the approved referral with the booked specialty and flag discrepancies for a scheduling coordinator.\n\nMy contributions included a proposed pilot evaluation and a financial model that identified the assumptions a clinic would need to test. The work was presented as a graduate team project."
-  }
+  "experience": [
+    {
+      "role": "Operations, family hospitality business",
+      "organization": "Four short-term rentals and a seasonal beach bar",
+      "location": "Pachino and Noto, Sicily",
+      "date": "2018 to present, seasonal",
+      "points": "Operate a portfolio of four short-term rentals listed on Airbnb and Booking.com.\nOversee booking performance, seasonal pricing, cost tracking, and occupancy trends.\nCoordinate outside providers for cleaning, check-in, maintenance, landscaping, and guest services, and monitor quality.\nHandle guest communication and resolve problems during peak tourist season."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Psychiatric medication access and healthcare financing",
+      "context": "Undergraduate thesis, Bocconi University",
+      "date": "2026",
+      "summary": "Compared access to psychiatric medicines in Italy, the United States, and selected European countries through a literature review, an ADHD medication case study, and utilitarian and Rawlsian analysis.",
+      "path": "research/psychiatric-medication-access",
+      "body": "The thesis asks how health financing and pharmaceutical policy affect the availability of psychiatric medicines. It uses a structured literature review and compares Italy, the United States, and selected European countries.\n\nA case study of ADHD medications grounds the comparison. The thesis also applies utilitarian and Rawlsian frameworks to examine whose access improves under different policy choices and whose barriers remain.",
+      "featured": true
+    },
+    {
+      "title": "Illegal graffiti in Milan’s Municipality 1",
+      "context": "Urban innovation team project, Bocconi University",
+      "date": "2025 to 2026",
+      "summary": "Led stakeholder interviews and survey design on the causes of illegal graffiti and gaps in city policy, and co-developed an intervention plan with a reporting web app, a volunteer model, and a €25K funding structure.",
+      "path": "",
+      "body": "",
+      "featured": true
+    },
+    {
+      "title": "Synvera Flow",
+      "context": "Graduate team project, Arizona State University",
+      "date": "2026",
+      "summary": "Proposed a pilot evaluation and built a financial model for a team concept that flags mismatches between approved referrals and booked orthopedic appointments.",
+      "path": "projects/synvera-flow",
+      "body": "The team examined how a patient can be booked with the wrong specialist after referral information changes. The proposal would compare the approved referral with the booked specialty and flag discrepancies for a scheduling coordinator.\n\nMy contributions included a proposed pilot evaluation and a financial model that identified the assumptions a clinic would need to test. The work was presented as a graduate team project.",
+      "featured": true
+    },
+    {
+      "title": "RoutePilot investor pitch",
+      "context": "Entrepreneurial finance coursework, Arizona State University",
+      "date": "2026",
+      "summary": "Built an individual 20-slide investor pitch for a fictional B2B software company raising $1.2M, covering gross margin, EBITDA, valuation, and dilution.",
+      "path": "",
+      "body": "",
+      "featured": false
+    },
+    {
+      "title": "Disney and Pixar negotiation analysis",
+      "context": "Competitive strategy coursework, Bocconi University",
+      "date": "2025",
+      "summary": "Assessed Pixar’s bargaining power, modeled profit sensitivity under distribution fees from 7% to 12.5%, and recommended revised distribution terms and full ownership of intellectual property.",
+      "path": "",
+      "body": "",
+      "featured": false
+    }
+  ]
 }
