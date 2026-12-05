@@ -10,6 +10,15 @@
   ],
   "projects": [
     {
+      "title": "Crossing the Valley of Death: What Prototyping Can and Cannot Do for Cultivated Meat",
+      "context": "Position paper, W. P. Carey School of Business, Arizona State University",
+      "date": "December 2026",
+      "summary": "Argued that a prototype cannot carry an innovation across the valley of death but can show whether the crossing is worth attempting, and tested an assumption stated in advance about cultivated chicken blends with a menu experiment and a cost check against published techno-economic models.",
+      "path": "research/crossing-the-valley-of-death",
+      "body": "The paper asks whether prototyping can help an innovation cross the gap between scientific possibility and a viable business. My answer is that a prototype cannot carry an innovation across, but it can show whether the crossing is worth attempting and where to aim. Its central warning is against substitution: treating evidence on a cheap question as if it answered an expensive one.\n\nCultivated meat makes that risk visible because its desirability, feasibility and institutional risks are clearly separated. Before testing, I recorded an assumption and fixed decision rules in advance: for early-adopter diners, price would be the main barrier, and a majority would choose a cultivated blended dish at a 25% premium.\n\nThe Menu Test, a role prototype with nothing to taste, offered five receptive participants a conventional, a plant-based and a cultivated-blend chicken sandwich at varying prices. A majority chose the blend at price parity but none at a 50% premium, so the assumption was narrowed rather than confirmed: price matters, but it is not enough, and two participants refused even at parity for other reasons.\n\nAn exploratory cost check against published techno-economic models suggests that current optimistic scenarios support blends of roughly 20% cultivated content or less. The paper concludes that evidence is enough when it justifies the next step, not when it removes every uncertainty, and that the next investigation should target feasibility, the critical risk, through a cost model reviewed by process experts and then real purchase tests at specified cultivated shares.",
+      "featured": true
+    },
+    {
       "title": "Psychiatric medication access and healthcare financing",
       "context": "Undergraduate thesis, Bocconi University",
       "date": "2026",
